@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Pulse</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="dark-theme">
+    <!-- Background glow elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="app-container">
+        <!-- Sidebar or Header Panel -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database logo-database"></i>
+                    <i class="fa-solid fa-bolt logo-spark"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span class="pulse-tag">Release Pulse</span>
+                </div>
+            </div>
+            
+            <p class="header-desc">
+                Track, filter, and share the latest updates, features, improvements, and critical fixes from Google BigQuery.
+            </p>
+
+            <div class="header-meta">
+                <span id="last-updated-text"><i class="fa-regular fa-clock"></i> Updated: Loading...</span>
+                <span id="total-count-badge" class="meta-badge">0 updates</span>
+            </div>
+
+            <!-- Theme Toggle & Refresh Actions -->
+            <div class="header-actions">
+                <button id="refresh-btn" class="btn btn-primary" title="Fetch latest updates from Google feeds">
+                    <i class="fa-solid fa-arrows-rotate btn-spinner"></i>
+                    <span>Refresh Feed</span>
+                </button>
+                <button id="theme-toggle" class="btn btn-icon" title="Toggle theme">
+                    <i class="fa-solid fa-sun icon-sun"></i>
+                    <i class="fa-solid fa-moon icon-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            <!-- Filter & Search Controls -->
+            <section class="controls-panel">
+                <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search updates (e.g. Gemini, external tables, SQL)..." autocomplete="off">
+                    <button id="clear-search" class="clear-btn" style="display: none;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                
+                <div class="filters-wrapper">
+                    <span class="filter-label">Filter by type:</span>
+                    <div class="filter-tags" id="category-filters">
+                        <button class="filter-tag active" data-filter="all">All</button>
+                        <button class="filter-tag tag-feature" data-filter="Feature">
+                            <span class="dot feature-dot"></span>Features
+                        </button>
+                        <button class="filter-tag tag-issue" data-filter="Issue">
+                            <span class="dot issue-dot"></span>Issues
+                        </button>
+                        <button class="filter-tag tag-breaking" data-filter="Breaking">
+                            <span class="dot breaking-dot"></span>Breaking
+                        </button>
+                        <button class="filter-tag tag-change" data-filter="Change">
+                            <span class="dot change-dot"></span>Changes
+                        </button>
+                        <button class="filter-tag tag-announcement" data-filter="Announcement">
+                            <span class="dot announcement-dot"></span>Announcements
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alerts Container (for warnings/errors) -->
+            <div id="alert-banner" class="alert-banner" style="display: none;">
+                <i class="fa-solid fa-triangle-exclamation alert-icon"></i>
+                <span id="alert-message"></span>
+                <button id="close-alert" class="alert-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Notes Feed List / Timeline -->
+            <section class="feed-section">
+                <!-- Empty state -->
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    <div class="empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+                    <h3>No updates found</h3>
+                    <p>Try adjusting your search query or filters, or hit refresh to pull the latest notes.</p>
+                </div>
+
+                <!-- Skeleton Loader -->
+                <div id="skeleton-loader" class="skeleton-loader">
+                    <div class="skeleton-day">
+                        <div class="skeleton-date"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                    </div>
+                    <div class="skeleton-day">
+                        <div class="skeleton-date"></div>
+                        <div class="skeleton-card"></div>
+                    </div>
+                </div>
+
+                <!-- Live Feed Content -->
+                <div id="feed-timeline" class="feed-timeline" style="display: none;">
+                    <!-- Dynamically populated in JavaScript -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Floating Tweet Composer Panel (Appears when cards are selected) -->
+    <div id="tweet-drawer" class="tweet-drawer">
+        <div class="drawer-header">
+            <h3><i class="fa-brands fa-x-twitter"></i> Tweet Composer</h3>
+            <span class="selected-count-badge"><span id="selected-count">0</span> updates selected</span>
+            <button id="close-drawer" class="btn-icon-close" title="Clear selection & close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="drawer-content">
+            <label for="tweet-textarea" class="composer-label">Edit your Tweet message:</label>
+            <div class="textarea-wrapper">
+                <textarea id="tweet-textarea" placeholder="Select updates to populate..."></textarea>
+                <div class="character-counter">
+                    <span id="char-count">0</span>/280
+                </div>
+            </div>
+            <p class="composer-hint">
+                <i class="fa-solid fa-info-circle"></i> We've drafted this based on your selected release notes. You can edit it before posting.
+            </p>
+            <div class="composer-actions">
+                <button id="clear-selection-btn" class="btn btn-secondary">
+                    <span>Clear Selection</span>
+                </button>
+                <button id="tweet-submit-btn" class="btn btn-tweet">
+                    <i class="fa-brands fa-x-twitter"></i>
+                    <span>Tweet This</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
